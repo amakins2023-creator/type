@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Digital Aquarium & Zoo Explorer</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #e0f7fa;
+      text-align: center;
+      color: #102a43;
+      padding: 20px;
+    }
+
+    h1 {
+      color: #006064;
+    }
+
+    #park-map {
+      width: 460px;
+      border: 3px solid #00838f;
+      border-radius: 16px;
+      background-color: #ffffff;
+      margin: 20px auto;
+      padding: 16px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .habitat {
+      border: 2px solid #4dd0e1;
+      border-radius: 10px;
+      margin: 12px 0;
+      padding: 12px;
+      background-color: #f0faff;
+      text-align: left;
+      transition: all 0.3s ease;
+    }
+
+    .creature {
+      font-weight: bold;
+      color: #00796b;
+    }
+
+    .controls {
+      margin: 15px 0;
+    }
+
+    button {
+      background-color: #00838f;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 18px;
+      margin: 0 5px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 14px;
+    }
+
+    button:hover {
+      background-color: #006064;
+    }
+
+    #inspector-log {
+      width: 460px;
+      border: 2px dashed #00838f;
+      border-radius: 12px;
+      background-color: #ffffff;
+      margin: 20px auto;
+      padding: 15px;
+      text-align: left;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Digital Aquarium &amp; Zoo Explorer</h1>
+  <p>Inspect the DOM hierarchy of our marine habitats and trigger a night-time feeding event.</p>
+
+  <div id="park-map">
+    <div class="habitat" id="sharkTank">
+      <h2>Coral Reef Tank</h2>
+      <p>Resident: <span class="creature">Hammerhead Shark</span></p>
+    </div>
+
+    <div class="habitat" id="penguinCove">
+      <h2>Arctic Ice Cove</h2>
+      <p>Resident: <span class="creature">Emperor Penguin</span></p>
+    </div>
+
+    <div class="habitat" id="turtleLagoon">
+      <h2>Tropical Lagoon</h2>
+      <p>Resident: <span class="creature">Green Sea Turtle</span></p>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button id="inspectBtn">Inspect &amp; Switch to Night Mode</button>
+    <button id="addBtn">Add Dolphin Zone</button>
+  </div>
+
+  <div id="inspector-log">
+    Click a button above to inspect the DOM tree or expand the park.
+  </div>
+
+  <script>
+    const inspectBtn = document.getElementById("inspectBtn");
+    const addBtn = document.getElementById("addBtn");
+    const parkMap = document.getElementById("park-map");
+    const log = document.getElementById("inspector-log");
+
+    inspectBtn.addEventListener("click", function () {
+      // 1. Selecting Elements
+      const sharkTank = document.getElementById("sharkTank");
+      const penguinCove = document.getElementById("penguinCove");
+      const turtleLagoon = document.getElementById("turtleLagoon");
+
+      // 2. Parent, Child & Sibling Traversal
+      const parentId = penguinCove.parentElement.id;
+      const firstHabitat = parkMap.firstElementChild.id;
+      const lastHabitat = parkMap.lastElementChild.id;
+      const beforePenguin = penguinCove.previousElementSibling.id;
+      const afterPenguin = penguinCove.nextElementSibling.id;
+
+      // 3. Checking Node Types & Counts
+      const totalHabitats = parkMap.children.length;
+      const headingNodeType = sharkTank.querySelector("h2").nodeType; // 1 (Element)
+      const textNodeType = sharkTank.querySelector("h2").firstChild.nodeType; // 3 (Text)
+
+      // 4. Updating Styles & Text Content (Night Mode)
+      const allHabitats = document.querySelectorAll(".habitat");
+      allHabitats.forEach(function (zone) {
+        zone.style.backgroundColor = "#1c313a";
+        zone.style.color = "#eceff1";
+        zone.style.borderColor = "#00acc1";
+      });
+
+      sharkTank.querySelector("h2").textContent = "Coral Reef Tank (Night Watch)";
+      penguinCove.querySelector("h2").textContent = "Arctic Ice Cove (Sleeping)";
+      turtleLagoon.querySelector("h2").textContent = "Tropical Lagoon (Feeding Time)";
+
+      // 5. Displaying the DOM Report
+      log.innerHTML = `
+        <strong>DOM Hierarchy Report:</strong><br>
+        Parent of Penguin Cove: <code>${parentId}</code><br>
+        First Habitat in Park: <code>${firstHabitat}</code><br>
+        Last Habitat in Park: <code>${lastHabitat}</code><br>
+        Total Habitats: ${totalHabitats}<br><br>
+
+        <strong>Sibling Connections (from Penguin Cove):</strong><br>
+        Previous Sibling: <code>${beforePenguin}</code><br>
+        Next Sibling: <code>${afterPenguin}</code><br><br>
+
+        <strong>Node Inspection:</strong><br>
+        &lt;h2&gt; Node Type: ${headingNodeType} (Element Node)<br>
+        &lt;h2&gt; Text Node Type: ${textNodeType} (Text Node)
+      `;
+    });
+
+    // Bonus DOM Skill: Creating and appending a brand-new element
+    addBtn.addEventListener("click", function () {
+      if (document.getElementById("dolphinBay")) {
+        alert("Dolphin Bay has already been added!");
+        return;
+      }
+
+      const newZone = document.createElement("div");
+      newZone.className = "habitat";
+      newZone.id = "dolphinBay";
+      newZone.innerHTML = `
+        <h2>Dolphin Bay (New!)</h2>
+        <p>Resident: <span class="creature">Bottlenose Dolphin</span></p>
+      `;
+
+      parkMap.appendChild(newZone);
+      log.innerHTML = `<strong>DOM Update:</strong> Created a new <code>&lt;div id="dolphinBay"&gt;</code> and appended it to <code>#park-map</code>. Total habitats: ${parkMap.children.length}.`;
+    });
+  </script>
+
+</body>
+</html>
